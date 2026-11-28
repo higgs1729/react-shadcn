@@ -612,7 +612,7 @@ a { color: inherit; }
    板で画像を覆う形は、スマホで場面が見えなくなったのでやめた(本人 11/29 の 2 回目)。
    手本: CSS で再現したスター・ウォーズの文字(親に perspective 280〜400px、面を rotateX 20〜25 度。下の辺を軸に寝かせる)。
    ここは控えめに 22 度・perspective 520px で、手前の行は等倍のまま読める。奥は mask で薄く消す。
-   --enter(作品の頭が下から上がる間 0→1)で拡大から等倍へ、--leave(作品の終わりが上へ抜ける間 0→1)で暗くして次へ渡す。
+   --enter(作品の頭が下から上がる間 0→1)で拡大から等倍へ。
    値は pick-reel.tsx が書く。JS が無ければ 1 枚目の場面と文字の頭が出たまま */
 .picks { width: 100vw; margin-inline: calc(50% - 50vw); margin-top: var(--sp-xl); }
 .picks[hidden], .list[hidden] { display: none; }
@@ -636,16 +636,15 @@ a { color: inherit; }
   transform: scale(calc(1 + 0.08 * (1 - var(--enter, 1))));
   transform-origin: 50% 60%;
 }
-/* 上は作品名の帯を読ませる薄い暗がり。抜ける(次の作品に覆われる)ときは全体を暗転 */
+/* 上は作品名の帯を読ませる薄い暗がり */
 .pick__shade {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(rgb(8 8 12 / 0.85), rgb(8 8 12 / 0.6) 20%, transparent 34%),
-    linear-gradient(rgb(8 8 12 / calc(0.75 * var(--leave, 0))), rgb(8 8 12 / calc(0.75 * var(--leave, 0))));
+    linear-gradient(rgb(8 8 12 / 0.85), rgb(8 8 12 / 0.6) 20%, transparent 34%);
 }
 .pick__label {
   position: absolute; left: clamp(1rem, 4vw, 4rem); right: clamp(1rem, 4vw, 4rem); top: clamp(1rem, 3vw, 2.25rem);
-  display: grid; gap: 0.35rem; justify-items: start; pointer-events: none;
+  display: grid; gap: 0.35rem; justify-items: start; pointer-events: none; z-index: 1;
 }
 .pick__no { font-size: var(--step--1); font-weight: var(--w-medium); letter-spacing: 0.08em; color: rgb(244 245 247 / 0.78); font-variant-numeric: tabular-nums; }
 .pick__label-name { font-size: var(--step-3); font-weight: var(--w-display); line-height: 1.2; letter-spacing: -0.02em; text-shadow: 0 2px 18px rgb(0 0 0 / 0.5); }
@@ -654,23 +653,22 @@ a { color: inherit; }
 .pick__dot.is-on { width: 30px; background: #fff; }
 .pick__cap { max-width: 36em; font-size: var(--step--2); color: rgb(244 245 247 / 0.8); text-shadow: 0 1px 8px rgb(0 0 0 / 0.6); }
 
-/* 入口と出口(本人 11/29 の 3 回目):
-   入口は、作品に入った時から文字の舞台が細い帯であり(冒頭の行が見えている)、スクロールで流れながら広がる(--open 0→1)。
-   出口は、最後の行が手前を過ぎてから次の作品が 1 画面ぶん重ねてあるので下からせり上がり、流れ続ける残りの行ごと覆う。
-   長さは文字の量から pick-reel.tsx が決める(.pick__flow の高さ)。z-index は後の作品ほど上 */
-.pick + .pick { margin-top: calc(-1 * var(--stage, 100dvh)); }
-/* PC の下の暗がり。舞台と一緒に細く始まって広がる */
-.pick__floor {
-  position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none;
-  height: calc(60% * (0.34 + 0.66 * var(--open, 1)));
+/* 出口(本人 11/29 の 4 回目): 次の作品は下からせり上がり、前の作品の画像の手前で止まる(重ねる量は pick-reel.tsx が
+   margin-top で書く)。前の作品は暗くせず、画像は最後まで全部見えたまま一緒に上へ抜ける。後の作品ほど上に重なる。
+   最後の作品の次の「制作の手順」も同じようにせり上がる。長さは文字の量から pick-reel.tsx が決める(.pick__flow の高さ) */
+.works:has(#panel-pick:not([hidden])) { padding-bottom: 0; }
+.works:has(#panel-pick:not([hidden])) + .method { position: relative; z-index: 10; background: var(--surface); }
+/* PC は下 4 割に文字を読ませる暗がりを敷く */
+.pick__frame::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60%; pointer-events: none;
   background: linear-gradient(to top, rgb(8 8 12 / 0.95), rgb(8 8 12 / 0.9) 50%, rgb(8 8 12 / 0.55) 74%, transparent);
 }
 /* 舞台の置き場(開き切った大きさ)。PC は画面の下 4 割、横は中ほど */
-.pick__well { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(44rem, 100% - 2rem); height: 42%; }
+.pick__well { z-index: 1; position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(44rem, 100% - 2rem); height: 42%; }
 /* 文字を流す窓。置き場の下から開く。奥(上)ほど薄く消す */
 .pick__crawl {
   position: absolute; left: 0; right: 0; bottom: 0;
-  height: calc(100% * (0.34 + 0.66 * var(--open, 1)));
+  height: 100%;
   perspective: 520px; perspective-origin: 50% 0%;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to top, transparent 0, #000 7%, #000 52%, transparent 96%);
@@ -711,15 +709,15 @@ a { color: inherit; }
 @media (max-width: 40em) {
   .pick__frame { display: grid; grid-template-rows: 62.5vw auto minmax(0, 1fr) 6.75rem; }
   .pick__stage { position: relative; inset: auto; grid-row: 1; }
-  .pick__shade { background: linear-gradient(rgb(8 8 12 / calc(0.75 * var(--leave, 0))), rgb(8 8 12 / calc(0.75 * var(--leave, 0)))); }
-  .pick__floor { display: none; }
+  .pick__shade { display: none; }
+  .pick__frame::after { display: none; }
   /* 帯は詰めて、文字を流す所を広く取る(番号は名前の上に小さく、場面の説明は 1 行) */
   .pick__label { position: relative; inset: auto; grid-row: 2; gap: 0.2rem; padding: 0.6rem 1rem 0.1rem; }
   .pick__label-name { font-size: var(--step-1); }
   .pick__cap { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   /* スマホの舞台は帯のすぐ下に細く始まり、下へ広がる */
   .pick__well { position: relative; left: auto; bottom: auto; translate: none; grid-row: 3; width: auto; height: auto; margin-inline: 1rem; }
-  .pick__crawl { top: 0; bottom: auto; perspective: 420px; }
+  .pick__crawl { perspective: 420px; }
 }
 
 @media (min-width: 44em) { .list { grid-template-columns: repeat(2, 1fr); } }

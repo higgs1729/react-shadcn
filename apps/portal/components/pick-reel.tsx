@@ -37,12 +37,10 @@ export function PickReel({ hidden }: { hidden: boolean }) {
     const articles = [...root.querySelectorAll<HTMLElement>(".pick")]
     let frame = 0
 
-    // 1 スクロールで文字が進む量(px/px)。入口で開き切るまでのスクロール量の上限(画面の高さに対する割合)
+    // 1 スクロールで文字が進む量(px/px)と、作品に入った時から見せておく冒頭の量(舞台の高さに対する割合)
     const RATE = 1
-    const OPEN_SPAN = 0.45
-    // 入口の細い帯の高さ(開き切った舞台に対する割合)と、そこに最初から見せておく文字の量(帯の高さに対する割合)
-    const OPEN_FROM = 0.34
-    const FIRST_LINES = 0.85
+    const FIRST_LINES = 0.3
+    const narrow = window.matchMedia("(max-width: 40em)")
 
     const update = () => {
       frame = 0
@@ -50,18 +48,23 @@ export function PickReel({ hidden }: { hidden: boolean }) {
       const nav = document.querySelector<HTMLElement>(".nav")?.offsetHeight ?? 0
       const stage = vh - nav
       document.documentElement.style.setProperty("--nav-h", `${nav}px`)
-      root.style.setProperty("--stage", `${stage}px`)
-      for (const a of articles) {
+      articles.forEach((a, index) => {
         const well = a.querySelector<HTMLElement>(".pick__well")
         const body = a.querySelector<HTMLElement>(".pick__body")
         const flow = a.querySelector<HTMLElement>(".pick__flow")
-        if (!well || !body || !flow) continue
-        // 長さ: 文字の量に合わせる。最後の行が舞台の手前を過ぎる所(s1)までと、次の作品の画像がせり上がって覆う 1 画面ぶん。
-        // 次の作品は 1 画面ぶん上へ重ねてある(CSS の .pick + .pick)ので、記事の高さは s1 + 2 画面
+        const media = a.querySelector<HTMLElement>(".pick__stage")
+        if (!well || !body || !flow || !media) return
+        // 出口(本人 11/29 の 4 回目): 次の作品(最後の作品の次は「制作の手順」)は下からせり上がり、この作品の画像の手前で止まる。
+        // 重ねるのは画像の下の部分だけ = スマホは帯と舞台と下の余白。PC は画像が全面なので重ねず、最後の行が手前を過ぎた所から
+        // 普通のスクロールでつなぐ(下 4 割に重ねる形は、前の作品の画像の下が隠れた)。その後は一緒に普通に上へ抜ける
+        const overlap = narrow.matches ? Math.round(stage - media.offsetHeight) : 0
+        const next = articles[index + 1] ?? document.querySelector<HTMLElement>("#method")
+        if (next) next.style.marginTop = `${-overlap}px`
+        // 長さ: 文字の量に合わせる(空のスクロールを作らない)。最後の行が舞台の手前を過ぎる所(s1)で次がせり上がり始める
         const full = well.clientHeight
-        const y0 = full * OPEN_FROM * FIRST_LINES
-        const s1 = Math.max(stage * 0.5, (body.offsetHeight - y0) / RATE)
-        const want = Math.round(s1 + 2 * stage)
+        const y0 = full * FIRST_LINES
+        const s1 = Math.max(stage * 0.4, (body.offsetHeight - y0) / RATE)
+        const want = Math.round(s1 + stage + overlap)
         if (Math.abs(flow.offsetHeight - want) > 1) flow.style.height = `${want}px`
 
         const r = a.getBoundingClientRect()
@@ -69,24 +72,17 @@ export function PickReel({ hidden }: { hidden: boolean }) {
         const s = nav - r.top
         const scenes = a.querySelectorAll<HTMLElement>(".pick__scene")
         const n = scenes.length
-        // 場面は、次の作品に覆われ終わるまで(s1 + 1 画面)で割る
-        const step = Math.min(n - 1, Math.max(0, Math.floor((s / (s1 + stage)) * n * 0.999)))
-        const enter = clamp((vh - r.top) / stage)
-        // 出口: s1 を過ぎると次の作品の画像が下から上がる。その間に暗くする
-        const leave = clamp((s - s1) / stage)
-        // 入口: 流れながら舞台が開く。止まる間を作らない
-        const open = clamp(s / Math.max(1, Math.min(stage * OPEN_SPAN, s1 * 0.5)))
-        a.style.setProperty("--enter", enter.toFixed(3))
-        a.style.setProperty("--leave", leave.toFixed(3))
-        a.style.setProperty("--open", open.toFixed(3))
+        // 場面は、次がせり上がり終わるまでで割る(最後の場面も止まって見える時間を取る)
+        const step = Math.min(n - 1, Math.max(0, Math.floor((s / (s1 + overlap * 0.5)) * n * 0.999)))
+        a.style.setProperty("--enter", clamp((vh - r.top) / stage).toFixed(3))
         scenes.forEach((sc, i) => sc.classList.toggle("is-on", i === step))
         a.querySelectorAll<HTMLElement>(".pick__dot").forEach((d, i) => d.classList.toggle("is-on", i === step))
         const cap = a.querySelector<HTMLElement>(".pick__cap")
         if (cap) cap.textContent = scenes[step]?.dataset.caption ?? ""
-        // 文字: 最初から冒頭の行が帯に見えていて、スクロールした分だけ奥へ進む(覆われている間も止めない)
+        // 文字: 作品に入った時から冒頭の行が見えていて、スクロールした分だけ奥へ進む
         body.style.transform = `translateY(${(-(y0 + Math.max(0, s) * RATE)).toFixed(1)}px)`
 
-        const visible = r.top < vh && s < s1 + stage
+        const visible = r.top < vh && r.bottom > nav
         a.querySelectorAll<HTMLVideoElement>("video").forEach((v) => {
           const on = visible && v.closest(".pick__scene")?.classList.contains("is-on") && !document.hidden
           if (on) {
@@ -95,7 +91,7 @@ export function PickReel({ hidden }: { hidden: boolean }) {
             void v.play().catch(() => {})
           } else if (!v.paused) v.pause()
         })
-      }
+      })
     }
     const request = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -109,6 +105,9 @@ export function PickReel({ hidden }: { hidden: boolean }) {
       window.removeEventListener("scroll", request)
       window.removeEventListener("resize", request)
       document.removeEventListener("visibilitychange", request)
+      // 別のタブ(アプリ・サイト)に替えたら、「制作の手順」を重ねない
+      const method = document.querySelector<HTMLElement>("#method")
+      if (method) method.style.marginTop = ""
     }
   }, [hidden])
 
@@ -145,7 +144,6 @@ export function PickReel({ hidden }: { hidden: boolean }) {
                 ))}
                 </div>
                 <div className="pick__shade" aria-hidden="true" />
-                <div className="pick__floor" aria-hidden="true" />
                 <div className="pick__label" aria-hidden="true">
                   <span className="pick__no">
                     {String(index + 1).padStart(2, "0")} / {String(picks.length).padStart(2, "0")}
