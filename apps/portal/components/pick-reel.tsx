@@ -3,12 +3,16 @@
 
 /**
  * ピックアップの作品を、Hero と同じく画像・映像が主役の形で見せる(本人 2026-11-29)。
- * 作品ごとに媒体を画面いっぱいに固定(sticky)し、説明の板がスクロールでその上を流れてくる(scrollytelling)。
- * 手本: Apple の製品ページ(全面の映像に字を重ね、進むと次の場面へ)、Noxediem の全面の事例の切り替え。
+ * 作品ごとに媒体を画面いっぱいに固定(sticky)し、説明はスター・ウォーズの始まりの文字のように、奥へ傾いた面を
+ * スクロールに合わせて遠ざかりながら流れる(本人 11/29 の 2 回目。板で画像を覆うと場面が見えなかったため)。
+ * 手本: Apple の製品ページ(全面の映像、進むと次の場面へ)、CSS で再現したスター・ウォーズの文字
+ * (CSS-Tricks・meziantou・Christopher Kade など。親に perspective、面を rotateX で寝かせ下の辺を軸にする)。
+ * - PC は画像の下 4 割ほどに暗いグラデーションを敷き、そこだけで文字を流す。画像の上半分は常に見える
+ * - スマホは画像を上に切らずに置き、作品名の帯をその下、文字はさらに下の空いた所で流す。画像は覆わない
+ * - 文字は自動では流さない(スクロールしない人も読める)。手前の行は等倍、奥の行は小さく薄く消える
  * - 1 作品の中では、スクロールの進みで場面(ループの映像 → 画像 3 枚)をフェードで切り替える
  * - 作品に入るときは少し拡大した所から等倍へ、出るときは暗くして次の作品へ渡す
  * - 映像は音なしのループ。画面に出ていて、その場面が表のときだけ読み込んで回す。poster は 1 フレーム目
- * - スマホは画像を切らずに全体を見せ(contain)、後ろに同じ絵をぼかして敷く。板は幅いっぱい
  * 分身(avatar-guide.tsx)は #panel-pick .pick と .pick__body を目印に横へ立つので、この 2 つの名前は変えない
  */
 import { useEffect, useRef } from "react"
@@ -55,14 +59,13 @@ export function PickReel({ hidden }: { hidden: boolean }) {
         a.querySelectorAll<HTMLElement>(".pick__dot").forEach((d, i) => d.classList.toggle("is-on", i === step))
         const cap = a.querySelector<HTMLElement>(".pick__cap")
         if (cap) cap.textContent = scenes[step]?.dataset.caption ?? ""
-        // 板が帯に少しでも掛かっている間は帯を隠す(縦の重なりで見る。帯は板と横幅が重なる前提)
-        const label = a.querySelector<HTMLElement>(".pick__label")
+        // 文字の流れ: 進み 0 で窓の下の辺の下(見えない)、1 で本文の終わりが窓の上の辺(薄く消える所)に着く。
+        // 面は窓より上へ伸ばしてあるが、そこまで送ると読む前に奥へ消えるので、窓の高さぶんだけ送る
+        const crawl = a.querySelector<HTMLElement>(".pick__crawl")
         const body = a.querySelector<HTMLElement>(".pick__body")
-        if (label && body) {
-          const lr = label.getBoundingClientRect()
-          const br = body.getBoundingClientRect()
-          const covered = br.top < lr.bottom + 16 && br.bottom > lr.top - 16 && br.left < lr.right && br.right > lr.left
-          label.classList.toggle("is-covered", covered)
+        if (crawl && body) {
+          const c = clamp((p - 0.03) / 0.94)
+          body.style.transform = `translateY(${(-c * (crawl.offsetHeight * 1.05 + body.offsetHeight)).toFixed(1)}px)`
         }
 
         const visible = r.top < vh && r.bottom > nav
@@ -103,10 +106,9 @@ export function PickReel({ hidden }: { hidden: boolean }) {
           >
             <div className="pick__media">
               <div className="pick__frame">
+                <div className="pick__stage">
                 {scenes.map((s, i) => (
                   <figure className={i === 0 ? "pick__scene is-on" : "pick__scene"} key={s.src} data-caption={s.caption}>
-                    {/* スマホで contain にしたときの余白を埋める、同じ絵のぼかし */}
-                    <img className="pick__blur" src={s.kind === "video" ? s.poster : s.src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
                     {s.kind === "video" ? (
                       <video
                         className="pick__fill"
@@ -123,6 +125,7 @@ export function PickReel({ hidden }: { hidden: boolean }) {
                     )}
                   </figure>
                 ))}
+                </div>
                 <div className="pick__shade" aria-hidden="true" />
                 <div className="pick__label" aria-hidden="true">
                   <span className="pick__no">
@@ -136,24 +139,28 @@ export function PickReel({ hidden }: { hidden: boolean }) {
                   </span>
                   <span className="pick__cap">{scenes[0].caption}</span>
                 </div>
+                <div className="pick__crawl">
+                  <div className="pick__tilt">
+                    <div className="pick__body">
+                      <h3 className="pick__t">
+                        <span className="pick__name">{pick.name}</span>
+                        <span className="pick__claim">{pick.claim}</span>
+                      </h3>
+                      <p className="pick__d">{pick.description}</p>
+                      {pick.note ? <p className="pick__d">{pick.note}</p> : null}
+                      {pick.links.map((link) => (
+                        <a className="pick__go" href={link.href} key={link.href}>
+                          {link.label}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="pick__flow">
-              <div className="pick__body">
-                <h3 className="pick__t">
-                  <span className="pick__name">{pick.name}</span>
-                  <span className="pick__claim">{pick.claim}</span>
-                </h3>
-                <p className="pick__d">{pick.description}</p>
-                {pick.note ? <p className="pick__d">{pick.note}</p> : null}
-                {pick.links.map((link) => (
-                  <a className="pick__go" href={link.href} key={link.href}>
-                    {link.label}
-                  </a>
-                ))}
-              </div>
-            </div>
+            {/* スクロールの長さだけを持つ。媒体と文字は上の sticky の中で動く */}
+            <div className="pick__flow" aria-hidden="true" />
           </article>
         )
       })}
