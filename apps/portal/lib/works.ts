@@ -118,17 +118,18 @@ export const picks: Pick[] = [
     },
     shots: [
       {
-        src: "p-cadence-1.webp",
+        // 3 枚は 2026-11-29 の公開ページ(Hero がサムネの壁になった版)を 1280x800 で撮った物。古い版は p-cadence-1〜3
+        src: "p-cadence-wall-1.webp",
         caption:
-          "動画制作 CADENCE のトップ。縦長の動画の画面が散らばり、中央にロゴ",
+          "CADENCE のトップ。作った動画のサムネが斜めの列で流れる",
       },
       {
-        src: "p-cadence-2.webp",
-        caption: "CADENCE の作品の節。日本むかしぐらしなどの動画が並んでいる",
+        src: "p-cadence-wall-2.webp",
+        caption: "CADENCE の見本の節。43 秒のデモリールと関ヶ原の長尺を、そのページで再生できる",
       },
       {
-        src: "p-cadence-3.webp",
-        caption: "CADENCE のつくり方の節。8つの工程と使っている道具",
+        src: "p-cadence-wall-3.webp",
+        caption: "CADENCE のつくり方の節。5 つの工程と使っている道具、請けられる仕事",
       },
     ],
   },
