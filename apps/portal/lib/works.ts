@@ -110,7 +110,7 @@ export const picks: Pick[] = [
         href: "https://crowdworks.jp/public/employees/7167275",
       },
     ],
-    // ループはデモリールの殺陣の場面(keep/battle/out/battle_v4.mp4、4 秒)
+    // ループはデモリールの殺陣の場面(keep/battle/out/battle_v4.mp4 の 1.1〜3.2 秒、2.1 秒)。前後の円盤への切り替えは受託と同じ見た目なので入れない
     loop: {
       src: `${basePath}/works/cadence-loop.mp4`,
       poster: `${basePath}/works/cadence-loop.webp`,

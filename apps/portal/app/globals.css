@@ -642,7 +642,10 @@ a { color: inherit; }
 .pick__label {
   position: absolute; left: clamp(1rem, 4vw, 4rem); right: clamp(1rem, 4vw, 4rem); bottom: clamp(1rem, 3.5vw, 3rem);
   display: grid; gap: 0.35rem; justify-items: start; pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
+/* 説明の板が帯の上に来ている間は帯を隠す(重なると両方読めない。表の指摘 11/29) */
+.pick__label.is-covered { opacity: 0; transform: translateY(0.5rem); }
 .pick__no { font-size: var(--step--1); font-weight: var(--w-medium); letter-spacing: 0.08em; color: rgb(244 245 247 / 0.78); font-variant-numeric: tabular-nums; }
 .pick__label-name { font-size: var(--step-3); font-weight: var(--w-display); line-height: 1.2; letter-spacing: -0.02em; text-shadow: 0 2px 18px rgb(0 0 0 / 0.5); }
 .pick__dots { display: flex; gap: 6px; margin-top: 0.2rem; }

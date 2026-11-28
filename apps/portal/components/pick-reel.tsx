@@ -55,6 +55,15 @@ export function PickReel({ hidden }: { hidden: boolean }) {
         a.querySelectorAll<HTMLElement>(".pick__dot").forEach((d, i) => d.classList.toggle("is-on", i === step))
         const cap = a.querySelector<HTMLElement>(".pick__cap")
         if (cap) cap.textContent = scenes[step]?.dataset.caption ?? ""
+        // 板が帯に少しでも掛かっている間は帯を隠す(縦の重なりで見る。帯は板と横幅が重なる前提)
+        const label = a.querySelector<HTMLElement>(".pick__label")
+        const body = a.querySelector<HTMLElement>(".pick__body")
+        if (label && body) {
+          const lr = label.getBoundingClientRect()
+          const br = body.getBoundingClientRect()
+          const covered = br.top < lr.bottom + 16 && br.bottom > lr.top - 16 && br.left < lr.right && br.right > lr.left
+          label.classList.toggle("is-covered", covered)
+        }
 
         const visible = r.top < vh && r.bottom > nav
         a.querySelectorAll<HTMLVideoElement>("video").forEach((v) => {
