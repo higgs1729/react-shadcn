@@ -37,38 +37,56 @@ export function PickReel({ hidden }: { hidden: boolean }) {
     const articles = [...root.querySelectorAll<HTMLElement>(".pick")]
     let frame = 0
 
+    // 1 スクロールで文字が進む量(px/px)。入口で開き切るまでのスクロール量の上限(画面の高さに対する割合)
+    const RATE = 1
+    const OPEN_SPAN = 0.45
+    // 入口の細い帯の高さ(開き切った舞台に対する割合)と、そこに最初から見せておく文字の量(帯の高さに対する割合)
+    const OPEN_FROM = 0.34
+    const FIRST_LINES = 0.85
+
     const update = () => {
       frame = 0
       const vh = window.innerHeight
       const nav = document.querySelector<HTMLElement>(".nav")?.offsetHeight ?? 0
-      document.documentElement.style.setProperty("--nav-h", `${nav}px`)
       const stage = vh - nav
+      document.documentElement.style.setProperty("--nav-h", `${nav}px`)
+      root.style.setProperty("--stage", `${stage}px`)
       for (const a of articles) {
+        const well = a.querySelector<HTMLElement>(".pick__well")
+        const body = a.querySelector<HTMLElement>(".pick__body")
+        const flow = a.querySelector<HTMLElement>(".pick__flow")
+        if (!well || !body || !flow) continue
+        // 長さ: 文字の量に合わせる。最後の行が舞台の手前を過ぎる所(s1)までと、次の作品の画像がせり上がって覆う 1 画面ぶん。
+        // 次の作品は 1 画面ぶん上へ重ねてある(CSS の .pick + .pick)ので、記事の高さは s1 + 2 画面
+        const full = well.clientHeight
+        const y0 = full * OPEN_FROM * FIRST_LINES
+        const s1 = Math.max(stage * 0.5, (body.offsetHeight - y0) / RATE)
+        const want = Math.round(s1 + 2 * stage)
+        if (Math.abs(flow.offsetHeight - want) > 1) flow.style.height = `${want}px`
+
         const r = a.getBoundingClientRect()
+        // s: 作品の頭がナビの下に着いてから進んだ量。負なら画面の下から上がってくる途中
+        const s = nav - r.top
         const scenes = a.querySelectorAll<HTMLElement>(".pick__scene")
         const n = scenes.length
-        // 進み: 作品の頭がナビの下に着いた所で 0、作品の終わりが画面の下に着いた所で 1
-        const p = clamp((nav - r.top) / Math.max(1, r.height - stage))
-        const step = Math.min(n - 1, Math.floor(p * n * 0.999))
-        // 入り: 作品の頭が画面の下から上がってくる間(拡大 → 等倍)。出: 作品の終わりが画面の下より上へ来てから
+        // 場面は、次の作品に覆われ終わるまで(s1 + 1 画面)で割る
+        const step = Math.min(n - 1, Math.max(0, Math.floor((s / (s1 + stage)) * n * 0.999)))
         const enter = clamp((vh - r.top) / stage)
-        const leave = clamp((vh - r.bottom) / stage)
+        // 出口: s1 を過ぎると次の作品の画像が下から上がる。その間に暗くする
+        const leave = clamp((s - s1) / stage)
+        // 入口: 流れながら舞台が開く。止まる間を作らない
+        const open = clamp(s / Math.max(1, Math.min(stage * OPEN_SPAN, s1 * 0.5)))
         a.style.setProperty("--enter", enter.toFixed(3))
         a.style.setProperty("--leave", leave.toFixed(3))
-        scenes.forEach((s, i) => s.classList.toggle("is-on", i === step))
+        a.style.setProperty("--open", open.toFixed(3))
+        scenes.forEach((sc, i) => sc.classList.toggle("is-on", i === step))
         a.querySelectorAll<HTMLElement>(".pick__dot").forEach((d, i) => d.classList.toggle("is-on", i === step))
         const cap = a.querySelector<HTMLElement>(".pick__cap")
         if (cap) cap.textContent = scenes[step]?.dataset.caption ?? ""
-        // 文字の流れ: 進み 0 で窓の下の辺の下(見えない)、1 で本文の終わりが窓の上の辺(薄く消える所)に着く。
-        // 面は窓より上へ伸ばしてあるが、そこまで送ると読む前に奥へ消えるので、窓の高さぶんだけ送る
-        const crawl = a.querySelector<HTMLElement>(".pick__crawl")
-        const body = a.querySelector<HTMLElement>(".pick__body")
-        if (crawl && body) {
-          const c = clamp((p - 0.03) / 0.94)
-          body.style.transform = `translateY(${(-c * (crawl.offsetHeight * 1.05 + body.offsetHeight)).toFixed(1)}px)`
-        }
+        // 文字: 最初から冒頭の行が帯に見えていて、スクロールした分だけ奥へ進む(覆われている間も止めない)
+        body.style.transform = `translateY(${(-(y0 + Math.max(0, s) * RATE)).toFixed(1)}px)`
 
-        const visible = r.top < vh && r.bottom > nav
+        const visible = r.top < vh && s < s1 + stage
         a.querySelectorAll<HTMLVideoElement>("video").forEach((v) => {
           const on = visible && v.closest(".pick__scene")?.classList.contains("is-on") && !document.hidden
           if (on) {
@@ -102,7 +120,7 @@ export function PickReel({ hidden }: { hidden: boolean }) {
           <article
             className={index % 2 === 1 ? "pick pick--flip" : "pick"}
             key={pick.id}
-            style={{ "--scenes": scenes.length } as React.CSSProperties}
+            style={{ "--scenes": scenes.length, zIndex: index + 1 } as React.CSSProperties}
           >
             <div className="pick__media">
               <div className="pick__frame">
@@ -127,6 +145,7 @@ export function PickReel({ hidden }: { hidden: boolean }) {
                 ))}
                 </div>
                 <div className="pick__shade" aria-hidden="true" />
+                <div className="pick__floor" aria-hidden="true" />
                 <div className="pick__label" aria-hidden="true">
                   <span className="pick__no">
                     {String(index + 1).padStart(2, "0")} / {String(picks.length).padStart(2, "0")}
@@ -139,6 +158,7 @@ export function PickReel({ hidden }: { hidden: boolean }) {
                   </span>
                   <span className="pick__cap">{scenes[0].caption}</span>
                 </div>
+                <div className="pick__well">
                 <div className="pick__crawl">
                   <div className="pick__tilt">
                     <div className="pick__body">
@@ -156,10 +176,11 @@ export function PickReel({ hidden }: { hidden: boolean }) {
                     </div>
                   </div>
                 </div>
+                </div>
               </div>
             </div>
 
-            {/* スクロールの長さだけを持つ。媒体と文字は上の sticky の中で動く */}
+            {/* スクロールの長さだけを持つ(高さは文字の量から update が決める)。媒体と文字は上の sticky の中で動く */}
             <div className="pick__flow" aria-hidden="true" />
           </article>
         )

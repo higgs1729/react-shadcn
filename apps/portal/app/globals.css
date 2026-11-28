@@ -636,12 +636,11 @@ a { color: inherit; }
   transform: scale(calc(1 + 0.08 * (1 - var(--enter, 1))));
   transform-origin: 50% 60%;
 }
-/* 上は作品名の帯を読ませる薄い暗がり、下 4 割は文字を流す暗いグラデーション。抜けるときは全体を暗転 */
+/* 上は作品名の帯を読ませる薄い暗がり。抜ける(次の作品に覆われる)ときは全体を暗転 */
 .pick__shade {
   position: absolute; inset: 0; pointer-events: none;
   background:
     linear-gradient(rgb(8 8 12 / 0.85), rgb(8 8 12 / 0.6) 20%, transparent 34%),
-    linear-gradient(to top, rgb(8 8 12 / 0.95), rgb(8 8 12 / 0.9) 30%, rgb(8 8 12 / 0.55) 44%, transparent 58%),
     linear-gradient(rgb(8 8 12 / calc(0.75 * var(--leave, 0))), rgb(8 8 12 / calc(0.75 * var(--leave, 0))));
 }
 .pick__label {
@@ -655,10 +654,23 @@ a { color: inherit; }
 .pick__dot.is-on { width: 30px; background: #fff; }
 .pick__cap { max-width: 36em; font-size: var(--step--2); color: rgb(244 245 247 / 0.8); text-shadow: 0 1px 8px rgb(0 0 0 / 0.6); }
 
-/* 文字を流す窓。PC は画面の下 4 割、横は中ほど。奥(上)ほど薄く消す */
+/* 入口と出口(本人 11/29 の 3 回目):
+   入口は、作品に入った時から文字の舞台が細い帯であり(冒頭の行が見えている)、スクロールで流れながら広がる(--open 0→1)。
+   出口は、最後の行が手前を過ぎてから次の作品が 1 画面ぶん重ねてあるので下からせり上がり、流れ続ける残りの行ごと覆う。
+   長さは文字の量から pick-reel.tsx が決める(.pick__flow の高さ)。z-index は後の作品ほど上 */
+.pick + .pick { margin-top: calc(-1 * var(--stage, 100dvh)); }
+/* PC の下の暗がり。舞台と一緒に細く始まって広がる */
+.pick__floor {
+  position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none;
+  height: calc(60% * (0.34 + 0.66 * var(--open, 1)));
+  background: linear-gradient(to top, rgb(8 8 12 / 0.95), rgb(8 8 12 / 0.9) 50%, rgb(8 8 12 / 0.55) 74%, transparent);
+}
+/* 舞台の置き場(開き切った大きさ)。PC は画面の下 4 割、横は中ほど */
+.pick__well { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(44rem, 100% - 2rem); height: 42%; }
+/* 文字を流す窓。置き場の下から開く。奥(上)ほど薄く消す */
 .pick__crawl {
-  position: absolute; left: 50%; bottom: 0; translate: -50% 0;
-  width: min(44rem, 100% - 2rem); height: 42%;
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: calc(100% * (0.34 + 0.66 * var(--open, 1)));
   perspective: 520px; perspective-origin: 50% 0%;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to top, transparent 0, #000 7%, #000 52%, transparent 96%);
@@ -691,8 +703,8 @@ a { color: inherit; }
 /* 公開先が2つある作品だけ。右に間を取り、折り返しても行頭がそろう */
 .pick__go:not(:last-child) { margin-right: var(--sp-l); }
 
-/* スクロールの長さ。最初の 1 画面ぶんと、場面の数だけ文字を流す長さ */
-.pick__flow { height: calc(100dvh + var(--scenes, 3) * 45dvh); pointer-events: none; }
+/* スクロールの長さ。JS が文字の量から上書きする。JS が無いときの目安 */
+.pick__flow { height: calc(200dvh + var(--scenes, 3) * 30dvh); pointer-events: none; }
 
 /* スマホ: 縦長なので、横長の画像(1000x625)を上に切らずに置き、その下に作品名の帯、さらに下の空いた所で文字を流す。
    画像は文字に覆われない。右下の「分身を呼ぶ」「音を出す」の分だけ下を空ける */
@@ -700,11 +712,14 @@ a { color: inherit; }
   .pick__frame { display: grid; grid-template-rows: 62.5vw auto minmax(0, 1fr) 6.75rem; }
   .pick__stage { position: relative; inset: auto; grid-row: 1; }
   .pick__shade { background: linear-gradient(rgb(8 8 12 / calc(0.75 * var(--leave, 0))), rgb(8 8 12 / calc(0.75 * var(--leave, 0)))); }
+  .pick__floor { display: none; }
   /* 帯は詰めて、文字を流す所を広く取る(番号は名前の上に小さく、場面の説明は 1 行) */
   .pick__label { position: relative; inset: auto; grid-row: 2; gap: 0.2rem; padding: 0.6rem 1rem 0.1rem; }
   .pick__label-name { font-size: var(--step-1); }
   .pick__cap { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .pick__crawl { position: relative; left: auto; translate: none; grid-row: 3; width: auto; height: auto; margin-inline: 1rem; perspective: 420px; }
+  /* スマホの舞台は帯のすぐ下に細く始まり、下へ広がる */
+  .pick__well { position: relative; left: auto; bottom: auto; translate: none; grid-row: 3; width: auto; height: auto; margin-inline: 1rem; }
+  .pick__crawl { top: 0; bottom: auto; perspective: 420px; }
 }
 
 @media (min-width: 44em) { .list { grid-template-columns: repeat(2, 1fr); } }
