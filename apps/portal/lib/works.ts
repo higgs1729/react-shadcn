@@ -48,6 +48,8 @@ export type Pick = {
   links: PickLink[]
   /** 手前から奥の順。3枚とも同じ作品の別カット。 */
   shots: Shot[]
+  /** 映像のある作品だけ。短いループ(音なし)。poster は動画の 1 フレーム目。public/works/ に置く(本人 2026-11-29) */
+  loop?: { src: string; poster: string; caption: string }
 }
 
 export type Entry = {
@@ -72,6 +74,13 @@ export const picks: Pick[] = [
     note: "AIエージェントを指揮して、8日間で作りました。大きさは 7,500 × 4,000 × 3,700 ブロック、置いたブロックは約3億5,300万。",
     // 冒頭35秒の動画（限定公開）を載せるかは本人が決める。それまで「開く」を出さない
     links: [],
+    // ループはデモリールに出ている 3 カット(冒頭 35 秒の 3.0 秒・本編の 54.5 秒・冒頭の 31.0 秒)だけをつないだ 3.9 秒。
+    // リールは公開してよい物(profile/works/cadence-reel.md)。それより先の場面は使わない
+    loop: {
+      src: `${basePath}/works/nephelia-loop.mp4`,
+      poster: `${basePath}/works/nephelia-loop.webp`,
+      caption: "ネフェリアの空に浮かぶ都市を、カメラが回り込みながら映す短い映像",
+    },
     shots: [
       {
         src: "p-nephelia-1.webp",
@@ -101,6 +110,12 @@ export const picks: Pick[] = [
         href: "https://crowdworks.jp/public/employees/7167275",
       },
     ],
+    // ループはデモリールの殺陣の場面(keep/battle/out/battle_v4.mp4、4 秒)
+    loop: {
+      src: `${basePath}/works/cadence-loop.mp4`,
+      poster: `${basePath}/works/cadence-loop.webp`,
+      caption: "城門の前で、赤と黒の鎧の武者が刀を打ち合う実写調の AI 映像",
+    },
     shots: [
       {
         src: "p-cadence-1.webp",
