@@ -15,7 +15,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CS
 
 import lines from "../lib/avatar-lines.json"
 import { AvatarPlayer, type ClipId } from "../lib/avatar-player"
-import { AvatarVoice, type VoiceTrack } from "../lib/avatar-voice"
+import { AvatarVoice, releasePlayback, type VoiceTrack } from "../lib/avatar-voice"
 import { picks } from "../lib/works"
 import styles from "./avatar-guide.module.css"
 import { SOUND_EVENT } from "./sound-toggle"
@@ -167,8 +167,11 @@ export function AvatarGuide() {
   useEffect(() => {
     const onSound = (e: Event) => {
       const on = (e as CustomEvent<{ on: boolean }>).detail?.on ?? soundIsOn()
-      if (on) voiceRef.current.unlock()
-      else voiceRef.current.stop()
+      if (on) voiceRef.current.unlock(true)
+      else {
+        voiceRef.current.stop()
+        releasePlayback()
+      }
     }
     window.addEventListener(SOUND_EVENT, onSound)
     return () => window.removeEventListener(SOUND_EVENT, onSound)
@@ -465,7 +468,7 @@ export function AvatarGuide() {
   }, [ready, open, guideTo])
 
   const summon = () => {
-    voiceRef.current.unlock()
+    voiceRef.current.unlock(soundIsOn())
     openRef.current = true
     setOpen(true)
   }
@@ -483,7 +486,7 @@ export function AvatarGuide() {
       if (!q) return
       // 前の答え(声・流れ)は捨てる
       silence()
-      voiceRef.current.unlock()
+      voiceRef.current.unlock(soundIsOn())
       const voice = voiceRef.current
       const history: Turn[] = [...turns, { role: "user" as const, content: q }].slice(-8)
       setTurns(history)
@@ -657,6 +660,9 @@ export function AvatarGuide() {
         </button>
       ) : null}
 
+      {/* スマホで欄の後ろのページ(Hero の字やボタン)が透けて半端に見えないよう、出ている間は暗くする */}
+      {open ? <div className={styles.scrim} aria-hidden="true" /> : null}
+
       <aside
         className={cls}
         aria-label="分身の案内役"
@@ -709,6 +715,7 @@ export function AvatarGuide() {
               <input
                 id="avatar-q"
                 className={styles.input}
+                size={1}
                 value={input}
                 maxLength={400}
                 placeholder="作品や僕のことを聞いてください"

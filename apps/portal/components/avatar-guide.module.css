@@ -75,6 +75,10 @@
 
 .panel {
   display: grid;
+  /* 列は欄の幅を超えない。iPhone では 16px にした入力欄の素の幅(size の字数分)が欄より広くなり、
+     列ごと広がって「聞く」・候補・注意書きが右へはみ出した(本人 2026-11-29)。子も縮められるようにする */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: var(--sp-xs);
   width: 100%;
   padding: var(--sp-s);
@@ -83,6 +87,7 @@
   background: var(--surface);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
 }
+.panel > * { min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4em; }
 .chip {
   padding: 0.3em 0.8em;
@@ -94,7 +99,9 @@
 .chip:disabled, .send:disabled { opacity: 0.5; cursor: default; }
 .row { display: flex; gap: 0.4em; }
 .input {
-  flex: 1;
+  /* 素の幅(字数 × 字の幅)に頼らず、残りの幅だけを取る */
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   padding: 0.5em 0.8em;
   border: 1px solid var(--outline);
@@ -103,13 +110,17 @@
   font-size: var(--step--1);
 }
 .send {
+  flex: none;
+  white-space: nowrap;
   padding: 0.5em 1em;
   border: 0;
   background: var(--inverse-surface);
   color: var(--inverse-on-surface);
   font-size: var(--step--1);
 }
-.note { font-size: var(--step--2); color: var(--on-surface-variant); line-height: 1.6; }
+.note { font-size: var(--step--2); color: var(--on-surface-variant); line-height: 1.6; overflow-wrap: anywhere; }
+.chip { max-width: 100%; text-align: start; }
+.scrim { display: none; }
 
 /* 入力欄の字は 16px 以上にする。iOS の Safari は 16px 未満の入力欄に触れると画面を拡大し、
    固定した欄が画面の外へずれて崩れる(本人 2026-11-25)。指で触る端末だけ。PC の見た目は変えない */
@@ -145,6 +156,14 @@
   .home .talk > * { flex: none; }
   .home .talk > .bubble { flex: 0 1 auto; min-height: 3.5em; max-height: none; }
   .home .talk > .panel { align-self: stretch; }
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 89;
+    pointer-events: none;
+    background: linear-gradient(rgb(10 10 14 / 0.4), rgb(10 10 14 / 0.82) 40%, rgb(10 10 14 / 0.82));
+  }
   /* 打っている間は、候補と注意書きを畳んで吹き出しに高さを回す */
   .talk:focus-within .hint,
   .panel:focus-within .chips,

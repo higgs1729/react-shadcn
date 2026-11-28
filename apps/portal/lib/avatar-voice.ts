@@ -25,6 +25,51 @@ const GAP_AFTER_CLAUSE = 0.08
 
 const log = (...args: unknown[]) => console.info("[avatar-voice]", ...args)
 
+/** 無音の audio 要素(1 秒・8 kHz・8 bit の WAV を輪で回す)。unlock() から押した操作の中で回す */
+let keepAlive: HTMLAudioElement | null = null
+
+function silentWavUrl(): string {
+  const n = 8000
+  const b = new ArrayBuffer(44 + n)
+  const v = new DataView(b)
+  const s = (o: number, t: string) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
+  s(0, "RIFF"); v.setUint32(4, 36 + n, true); s(8, "WAVE"); s(12, "fmt ")
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true)
+  s(36, "data"); v.setUint32(40, n, true)
+  new Uint8Array(b, 44).fill(128)
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }))
+}
+
+/** 押した操作の中で呼ぶ。ページの音を「再生」の扱いにして、消音スイッチがオンでも Web Audio を鳴らす */
+function keepPlayback() {
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+    if (session && session.type !== "playback") {
+      session.type = "playback"
+      log("audioSession", session.type)
+    }
+  } catch (e) {
+    log("audioSession failed", e)
+  }
+  try {
+    if (!keepAlive) {
+      keepAlive = new Audio(silentWavUrl())
+      keepAlive.loop = true
+      keepAlive.setAttribute("playsinline", "")
+      keepAlive.setAttribute("x-webkit-airplay", "deny")
+    }
+    if (keepAlive.paused) void keepAlive.play().catch((e) => log("keepAlive play failed", e))
+  } catch (e) {
+    log("keepAlive failed", e)
+  }
+}
+
+/** 音をオフにしたとき。無音の輪を止める */
+export function releasePlayback() {
+  keepAlive?.pause()
+}
+
 export type TrackState = {
   /** いま鳴っている(か、声の無い文を字の速さで見せている)文の seq。文の間・待ちのときは null */
   playing: number | null
@@ -419,8 +464,13 @@ export class AvatarVoice {
     return this.ctx?.state ?? "none"
   }
 
-  /** 押した操作の中で呼ぶ。作って resume し、無音を 1 つ鳴らして出力を開く */
-  unlock() {
+  /** 押した操作の中で呼ぶ。作って resume し、無音を 1 つ鳴らして出力を開く。playback は音がオンのとき true */
+  unlock(playback = false) {
+    // iPhone: Web Audio は消音スイッチ(マナーモード)に従い、オンの間は resume して running でも音が出ない。
+    // audio 要素は従わない。再生の種類を playback にし(iOS 16.4 から)、無い環境のために無音の audio 要素も
+    // この押した操作の中で回し続けて、ページの音を「再生」の扱いにする(本人 2026-11-29「音を出す:オンでも鳴らない」)。
+    // 「再生」の扱いはほかのアプリの音楽を止めるので、音がオンのときだけ
+    if (playback) keepPlayback()
     try {
       if (!this.ctx) {
         const Ctx =
