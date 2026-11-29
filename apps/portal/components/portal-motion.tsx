@@ -36,7 +36,8 @@ export function PortalMotion() {
        先にラベル、次に見出し、最後に補助文とカードを出す。 */
     const riseElements = [
       ...document.querySelectorAll(
-        ".sec__label, .item, .pick, .mcard, .close__t, .close__d, .close__acts",
+        // .pick は外した(背の高い sticky の作品で、出現を待つと画面が空になるため。本人 2026-11-29 の作り替え)
+        ".sec__label, .item, .mcard, .close__t, .close__d, .close__acts",
       ),
     ]
     for (const [index, el] of riseElements.entries()) {

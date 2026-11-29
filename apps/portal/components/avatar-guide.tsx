@@ -113,11 +113,11 @@ const BODY_HALF = 0.22
 
 /**
  * ピックアップの n 件目を案内するときの立つ所と指す型。
- * 広い画面は画像と文が左右に並ぶので、文の列のすぐ外(画像の側)に立って画像を指す。文には重ならない。
+ * 広い画面は文字が画面の下の中ほどを流れるので、その窓(.pick__crawl)のすぐ外に立って画像を指す。文字には重ならない。
  * 狭い画面は画像の下に文が来るので、左下に立って右(画面の中ほど)を指す。
  */
 function aim(article: HTMLElement, canvasW: number): { spot: Spot; clip: ClipId } {
-  const body = article.querySelector<HTMLElement>(".pick__body")
+  const body = article.querySelector<HTMLElement>(".pick__crawl") ?? article.querySelector<HTMLElement>(".pick__body")
   if (!wide() || !body) return { spot: HOME, clip: "point_r_2" }
   const r = body.getBoundingClientRect()
   const imageOnRight = article.classList.contains("pick--flip")
