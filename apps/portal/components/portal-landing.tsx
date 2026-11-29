@@ -83,11 +83,11 @@ export function PortalLanding() {
             <header className="sec">
               <p className="sec__label">Works</p>
               <h2 className="sec__t typewrite">
-                <span className="typewrite__text">まずは、この5つから</span>
+                <span className="typewrite__text">主な5つ</span>
                 <span className="typewrite__caret" aria-hidden="true" />
               </h2>
               <p className="sec__lead">
-                性格の違う5つを選びました。残りはタブを切り替えると確認できます。
+                マイクラの建築、動画の事業、サイト、アプリから5つ選びました。ほかの作品は「アプリ」「サイト」のタブにあります。
               </p>
             </header>
 
@@ -104,9 +104,9 @@ export function PortalLanding() {
                 <span className="typewrite__text">制作の手順</span>
                 <span className="typewrite__caret" aria-hidden="true" />
               </h2>
-              {/* 今の制作の流れに直した(本人 2026-11-25)。動画と Web で共通の6段。中身は method-flow.tsx */}
+              {/* 建築・アプリ・サイト・動画に共通の6段(本人 2026-11-29 に動画寄りを外した。動画の手順は CADENCE の側)。中身は method-flow.tsx */}
               <p className="sec__lead">
-                動画もWebも、同じ6つの工程で作ります。実例をほどいて設計し、組み立てて、機械と目で確かめてから納める。1本ごとに分かったことを道具に戻し、次の1本に生かします。
+                建築もアプリもサイトも、だいたい同じ6つの工程で作っています。下の例は、ネフェリアとこのサイトのときのものです。
               </p>
             </header>
 
@@ -118,8 +118,8 @@ export function PortalLanding() {
         <section className="close">
           <GravityField />
           <div className="wrap close__inner">
-            <h2 className="close__t">気になるものから見てください</h2>
-            <p className="close__d">説明より、実物を見たほうが早い。</p>
+            <h2 className="close__t">気になった物から開いてみてください</h2>
+            <p className="close__d">サイトとアプリは、どれもブラウザでそのまま動きます。</p>
             <div className="close__acts">
               <a className="btn btn--invert" href="#works">
                 一覧を見る

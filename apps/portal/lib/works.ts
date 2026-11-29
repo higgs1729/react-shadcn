@@ -1,5 +1,5 @@
 // 一覧の正本。08（portfolio/webSites/sites/08-portal-axis/index.html）に直書き
-// されていた内容をここへ移した。文言・説明文は 08 のまま。ピックアップの並びは
+// されていた内容をここへ移した。説明文は 2026-11-29 に AI の文の癖を抜いて書き直した(TASK-95。先頭 2 件は本人の言葉のまま)。ピックアップの並びは
 // 本人の指定（2026-11-23）で ネフェリア → 事業 → 朝霧 → GAMEHUB → Studio。
 //
 // 08 は他サイトへ相対パス、アプリへは絶対 URL で飛んでいた。ここでは両方とも
@@ -136,9 +136,9 @@ export const picks: Pick[] = [
   {
     id: "asagiri",
     name: "喫茶と焙煎 朝霧",
-    claim: "情報より先に、朝の静けさを",
+    claim: "縦組みで組んだ喫茶店のサイト",
     description:
-      "朝の静かな時間に詰め込みすぎは似合いません。縦組みと余白を主役にして、写真は増やさず、焙煎の一枚に寄せました。",
+      "架空の自家焙煎の喫茶店です。見出しを縦組みにし、トップは焙煎した豆の写真1枚を大きく使って、ほかの写真は少なくしました。",
     links: [{ label: "開く", href: `${basePath}/sites/01-asagiri-coffee/index.html` }],
     shots: [
       {
@@ -156,9 +156,9 @@ export const picks: Pick[] = [
   {
     id: "gamehub",
     name: "GAMEHUB",
-    claim: "すべてのゲームを、ひとまとめに",
+    claim: "作ったゲームを1か所で遊べるアプリ",
     description:
-      "今まで制作してきたゲームを一つのアプリから遊べることを目標としました。注目タイトルからでも一覧からでもゲームを選べます。",
+      "これまでに作ったブラウザゲームを、1つのアプリから遊べるようにしました。今は3本で、注目タイトルの枠か一覧から選びます。",
     links: [{ label: "開く", href: gamehubHref }],
     shots: [
       {
@@ -180,9 +180,9 @@ export const picks: Pick[] = [
   {
     id: "studio",
     name: "AI Design System Studio",
-    claim: "AIが画面を選ぶ過程を可視化する",
+    claim: "AIが画面を選んだ理由を残す道具",
     description:
-      "結果だけを出すと、なぜその画面なのかを誰も確かめられません。要求から候補、採用した理由までを画面の上に残しました。",
+      "要求、AIが出した画面の候補、採用した候補とその理由を、順に並べて見られるようにしました。",
     links: [{ label: "開く", href: `${basePath}/studio/overview/` }],
     shots: [
       {
@@ -209,7 +209,7 @@ export const apps: Entry[] = [
     tag: "App",
     title: "Team T API Lab",
     description:
-      "目的やカテゴリから公開APIを探して、その場で仕様とレスポンスを確かめられます。",
+      "公開APIを目的やカテゴリで探し、仕様と返ってくる値をその場で見られます。",
     href: `${basePath}/team-t/`,
     image: "a-team-t.webp",
     alt: "Team T API Lab の画面。公開APIのカタログが並んでいる",
@@ -219,7 +219,7 @@ export const apps: Entry[] = [
     tag: "App",
     title: "AI Design System Studio",
     description:
-      "要求から実際にAIが画面を選ぶ過程を、そのまま見えるようにしたものです。",
+      "AIが要求から画面を選ぶまでの、候補と理由を並べて見られます。",
     href: `${basePath}/studio/overview/`,
     image: "a-studio.webp",
     alt: "AI Design System Studio の画面。UI設計の過程が並んでいる",
@@ -229,7 +229,7 @@ export const apps: Entry[] = [
     tag: "App",
     title: "データ分析試験 模擬問題集",
     description:
-      "Python3エンジニア認定データ分析試験の練習用。誤答だけを繰り返せます。",
+      "Python3エンジニア認定データ分析試験の練習問題。間違えた問題だけを解き直せます。",
     href: `${basePath}/python-test/`,
     image: "a-python-test.webp",
     alt: "データ分析試験 模擬問題集の画面。問題と選択肢が並んでいる",
@@ -239,7 +239,7 @@ export const apps: Entry[] = [
     tag: "App",
     title: "GAMEHUB",
     description:
-      "ブラウザですぐ遊べるゲームを集めたところ。注目タイトルと一覧から選べます。",
+      "自作のブラウザゲームを集めたアプリ。注目タイトルか一覧から選びます。",
     href: gamehubHref,
     image: "a-gamehub.webp",
     alt: "GAMEHUB の画面。ブラウザゲームのカタログが並んでいる",
@@ -255,7 +255,7 @@ export const sites: Entry[] = [
     tag: "Site",
     title: "喫茶と焙煎 朝霧",
     description:
-      "自家焙煎珈琲店。余白と縦組みで、朝の静けさのほうを主役にしました。",
+      "自家焙煎の喫茶店。見出しを縦組みにし、写真の数を絞りました。",
     href: `${basePath}/sites/01-asagiri-coffee/index.html`,
     image: "w-asagiri.webp",
     alt: "喫茶と焙煎 朝霧のトップページ。焙煎した豆の写真に縦組みの見出しが重なっている",
@@ -265,7 +265,7 @@ export const sites: Entry[] = [
     tag: "Site",
     title: "税理士法人 あおやぎ会計",
     description:
-      "士業。料金表を全部出す方針にしたので、情報量に耐える骨格を選びました。",
+      "税理士法人。料金表を全部載せるので、左に固定のメニューを置きました。",
     href: `${basePath}/sites/02-aoyagi-tax/index.html`,
     image: "w-aoyagi.webp",
     alt: "税理士法人 あおやぎ会計のトップページ。左に固定サイドバー、右に濃紺のヒーロー",
@@ -274,7 +274,7 @@ export const sites: Entry[] = [
     id: "nagi",
     tag: "Site",
     title: "nagi",
-    description: "美容室。一日八名の店なので、要素を減らして時間の遅さを出しました。",
+    description: "美容室。1日8名までの小さな店なので、載せる物を減らしました。",
     href: `${basePath}/sites/03-nagi-salon/index.html`,
     image: "w-nagi.webp",
     alt: "美容室 nagi のトップページ。大きなロゴタイプと円弧、右に枝の写真",
