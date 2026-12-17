@@ -3,6 +3,7 @@
 import { useEffect } from "react"
 
 import { HERO3D_EVENT } from "./hero-scene"
+import { HERO_REEL_EVENT } from "./hero-world"
 
 /* 08 — 文書側の出現。main.js のうち「動き」の部分。
  *
@@ -121,9 +122,16 @@ export function PortalMotion() {
       if ((event as CustomEvent<{ ok: boolean }>).detail?.ok) showHero3d()
       else startHero()
     }
+    /* デモリールを流している間は打たずに待ち、終わった・スキップした・先に出す合図が来たら打つ（hero-world.tsx） */
+    const onHeroReel = () => {
+      window.removeEventListener(HERO_REEL_EVENT, onHeroReel)
+      startHero()
+    }
     if (root.dataset.hero3d === "ok") showHero3d()
     else if (root.classList.contains("hero-3d") && root.dataset.hero3d !== "off") {
       window.addEventListener(HERO3D_EVENT, onHero3d)
+    } else if (root.dataset.heroReel === "playing") {
+      window.addEventListener(HERO_REEL_EVENT, onHeroReel)
     } else startHero()
 
     const typeObserver = new IntersectionObserver(
@@ -201,6 +209,7 @@ export function PortalMotion() {
 
     return () => {
       window.removeEventListener(HERO3D_EVENT, onHero3d)
+      window.removeEventListener(HERO_REEL_EVENT, onHeroReel)
       cancelAnimationFrame(tiltFrame)
       window.removeEventListener("scroll", requestTilt)
       window.removeEventListener("resize", requestTilt)

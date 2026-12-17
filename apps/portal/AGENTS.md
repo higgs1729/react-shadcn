@@ -18,9 +18,9 @@
 - `components/pick-stack.tsx` — 重ねた3枚の画像。押すと順番が入れ替わる
 - `components/portal-nav.tsx` / `mail-link.tsx` — ナビの開閉と現在地、メールアドレスの組み立て
 - `components/axis-figure.tsx` — (今は Hero で使っていない)ヒーローの座標系(SVG + GSAP)。3D が出たときは完成形で置いて隠れ、2D に戻ったときだけ動く <!-- 2026-11-26 から Hero で使っていない -->
-- `components/hero-world.tsx` — ヒーローの背景。デモリールの頭(世界→オーブの突進→殺陣)を Hero 用に描き直した約 12.8 秒の輪(`public/hero/hero-world*.mp4|webp`)。止め絵を先に出し、映像が回ったら重ねる。描き方は `docs/design-direction.md` の「ヒーローの背景(世界)」 <!-- 本人 2026-11-26 -->
+- `components/hero-world.tsx` — ヒーローの背景。最新のデモリール(v14、71 秒)を 1 回流して最後の画で止め、終わる・スキップ・触れる・スクロールで文字とボタンを出す(`public/hero/hero-world.mp4|webp`、狭い画面は `hero-world-sm.mp4`)。止め絵を先に出し、流れなければ文字をすぐ出す。形は `docs/design-direction.md` の「ヒーローの背景(デモリール)」 <!-- 本人 2026-12-17 -->
 - `components/hero-scene.tsx` / `lib/hero-three.ts` — (今は Hero で使っていない。部品は残す)ヒーローの 3D 版(three)と読み込み画面の進み具合。形は SVG から読み、数値を持たない。短冊の前の面に `public/hero/hero-reel*.mp4`(14 列のアトラス)を貼る。図と 3 行の字は磨いた鋼。字形は `public/hero/hero-text.json` で、文言を変えたら `scripts/build-hero-font.py` を打ち直す <!-- 2026-11-26 から Hero で使っていない -->
-- `public/hero/` — ヒーローの映像(背景の世界と 3D の短冊)。3D の映像を R2 に置かないのは、R2 が CORS の見出しを返さず WebGL のテクスチャに使えないため。作り方と素材は `docs/design-direction.md` の「ヒーローの 3D」 <!-- R2 の CORS は 2026-11-23 に curl で確認 -->
+- `public/hero/` — ヒーローの映像(背景のデモリールと 3D の短冊)。3D の映像を R2 に置かないのは、R2 が CORS の見出しを返さず WebGL のテクスチャに使えないため。作り方と素材は `docs/design-direction.md` の「ヒーローの 3D」 <!-- R2 の CORS は 2026-11-23 に curl で確認 -->
 - `components/gravity-field.tsx` — 暗転帯の波紋(Canvas 2D)
 - `components/portal-motion.tsx` — 出現とタイプ表示。React の外から class と textContent を触る
 - `lib/works.ts` — 一覧の正本(ピックアップ5・アプリ4・サイト5)。href は basePath から組む

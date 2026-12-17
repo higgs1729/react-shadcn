@@ -466,24 +466,54 @@ a { color: inherit; }
 /* 読み込み画面が出ている間は、右のフィルムの帯に重ならないよう内側へ寄せる */
 .hero-3d:not(.hero-3d-ready):not([data-hero3d="off"]) .sound { right: calc(var(--film-w) + var(--sp-m)); }
 
-/* 世界の背景（components/hero-world.tsx。本人 2026-11-26）。止め絵の上に映像を重ね、回りだしたら見せる。
-   夕景の上で字を読ませるため、字は明るくし、真ん中に暗がりを敷く。2D の図は出さないので下の余白は取らない */
+/* 背景はデモリール（components/hero-world.tsx。本人 2026-12-17）。1 回流して最後の画で止め、終わってから文字とボタンを出す。
+   16:9 を切らずに見せる: 横の画面は Hero を 16:9 に寄せて contain で置き（もっと横長の画面では左右が黒い帯）、
+   縦の画面は幅いっぱいの帯にして、文字とボタンはその下に出す。流している間（.is-reel で .is-revealed が無い間）は
+   暗がりを外し、文字の箱は触れないようにする（触れると hero-world.tsx が文字を先に出す） */
 .hero--world {
   display: grid; align-content: center;
-  min-height: clamp(34rem, calc(100svh - 3.9rem), 60rem);
-  padding: var(--sp-2xl) 0;
-  background: #2a1b24;
+  min-height: max(26rem, min(56.25vw, 100svh - 3.9rem));
+  padding: var(--sp-xl) 0;
+  background: #07070a;
   color: var(--inverse-on-surface);
 }
 .hero__world { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .hero__world img, .hero__world video {
-  position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover;
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain;
 }
 .hero__world video { opacity: 0; transition: opacity 0.6s; }
 .hero__world video.is-playing { opacity: 1; }
+/* 終わった後は最後の画（CADENCE の札と輪）の上に字を重ねるので、真ん中を強めに暗くする */
 .hero__world::after {
   content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse 62% 48% at 50% 48%, rgb(14 9 18 / 0.62), rgb(14 9 18 / 0.18) 100%);
+  background: radial-gradient(ellipse 58% 56% at 50% 50%, rgb(8 6 12 / 0.74), rgb(8 6 12 / 0.36) 100%);
+  transition: opacity 0.8s ease;
+}
+.hero.is-reel:not(.is-revealed) .hero__world::after { opacity: 0; }
+.hero.is-reel:not(.is-revealed) .hero__inner { pointer-events: none; }
+/* スキップ。回りだしてから出し、文字が出たら消す。右下の「音を出す」と重ならないよう真ん中に置く */
+.hero__skip {
+  position: absolute; z-index: 2; left: 50%; bottom: var(--sp-m); translate: -50% 0;
+  background: rgb(14 12 18 / 0.62); color: var(--inverse-on-surface); border-color: rgb(255 255 255 / 0.28);
+  opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s;
+}
+.hero__skip:hover { background: rgb(14 12 18 / 0.86); }
+.hero.is-reel-on:not(.is-revealed) .hero__skip { opacity: 1; visibility: visible; transition: opacity 0.4s; }
+@media (orientation: portrait) {
+  /* 帯は流している間は Hero の真ん中、文字を出すときに上へ寄せる。文字はその下に置き、帯と重ねない */
+  .hero--world {
+    align-content: center;
+    min-height: max(32rem, 100svh - 3.9rem);
+    padding: calc(56.25vw + var(--sp-m) + var(--sp-l)) 0 var(--sp-xl);
+  }
+  .hero__world img, .hero__world video {
+    inset: auto 0; top: 50%; height: auto; aspect-ratio: 16 / 9; translate: 0 -50%;
+    transition: opacity 0.6s, top 0.7s cubic-bezier(0.22, 0.61, 0.36, 1), translate 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .hero.is-revealed .hero__world img, .hero.is-revealed .hero__world video,
+  .hero:not(.is-reel) .hero__world img, .hero:not(.is-reel) .hero__world video { top: var(--sp-m); translate: 0 0; }
+  .hero__world::after { display: none; }
+  .hero__skip { bottom: auto; top: calc(50% + 28.125vw + var(--sp-m)); }
 }
 .hero--world .hero__glyph { color: var(--inverse-on-surface); }
 .hero--world .brand__number { color: var(--accent-on-inverse); }
